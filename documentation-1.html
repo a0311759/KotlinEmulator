@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kotlin Online Compiler Documentation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body class="doc">
+<header class="top">
+  <h1>Kotlin Online Compiler</h1>
+  <nav><a href="index.html">Compiler</a><a href="documentation.html" aria-current="page">Documentation</a></nav>
+  <a class="btn" href="index.html">Open the compiler</a>
+</header>
+<main>
+<h2 id="overview">How this works</h2>
+<p>This site compiles Kotlin to JavaScript inside your browser, runs it in a background worker and prints the result in a console. Nothing is uploaded and there is no server. It supports everyday Kotlin: functions, classes, data classes, enums, <code>when</code>, null safety, collections and lambdas. It is a subset, not the full language; see the lists below.</p>
+<ul class="toc">
+  <li><a href="#using">Using the page</a></li><li><a href="#tutorial">Tutorial</a></li><li><a href="#library">Library reference</a></li>
+  <li><a href="#unsupported">Differences from real Kotlin</a></li><li><a href="#limits">Limits</a></li><li><a href="#errors">Errors</a></li><li><a href="#files">Files</a></li>
+</ul>
+
+<h2 id="using">Using the page</h2>
+<ul>
+<li>Choose an example or write code, then press <b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <b>Stop</b> cancels a program that never ends.</li>
+<li>Write a single file containing <code>fun main()</code> (or <code>fun main(args: Array&lt;String&gt;)</code>). Other top-level functions, classes, objects and enums may sit beside it.</li>
+<li>When the program calls <code>readLine()</code> an input line appears in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) signals end of input.</li>
+<li><b>Open .kt</b>, <b>Download Main.kt</b> and <b>Download output</b> move code and results in and out. Your code is kept in the browser tab (session storage) and returns if the tab reloads.</li>
+</ul>
+<p class="note">A browser cannot pause a running program. After each line you send, the program restarts from the top and your earlier answers are replayed, so keep programs that read input free of side effects other than printing.</p>
+
+<h2 id="tutorial">Kotlin tutorial</h2>
+<p>Each example is a complete program. Copy it into the editor and press Run.</p>
+<h3>1. Hello, World</h3>
+<p>A program starts at <code>fun main()</code>. <code>import</code> and <code>package</code> lines are accepted and ignored; the library is always available.</p><pre class="ex"><code>fun main() {
+    println(&quot;Hello, World!&quot;)
+}
+</code></pre>
+
+<h3>2. Variables and types</h3>
+<p><code>val</code> is read-only, <code>var</code> is mutable. Types are inferred; <code>Int</code> wraps around on overflow, <code>Long</code> is 64-bit. Dividing two <code>Int</code> values drops the fraction. String templates use <code>$name</code> and <code>${expr}</code>.</p><pre class="ex"><code>fun main() {
+    val a = 7
+    var b = 2
+    b += 1
+    val d = a.toDouble() / b
+    val big = 1L shl 40
+    val c = &#x27;A&#x27;
+    println(&quot;a/b=${a / b} a%b=${a % b} d=$d big=$big&quot;)
+    println(c + 1)        // B
+    println(&quot;len=${&quot;text&quot;.length}&quot;)
+}
+</code></pre>
+
+<h3>3. Control flow</h3>
+<p><code>if</code> is an expression, <code>when</code> replaces <code>switch</code> (as a statement or an expression), ranges use <code>..</code>, <code>until</code>, <code>downTo</code> and <code>step</code>. Labels such as <code>loop@</code> work with <code>break@loop</code>.</p><pre class="ex"><code>fun main() {
+    for (i in 1..5) print(&quot;$i &quot;)
+    println()
+    for (i in 10 downTo 1 step 3) print(&quot;$i &quot;)
+    println()
+    val day = 3
+    val kind = when (day) {
+        1, 7 -&gt; &quot;weekend&quot;
+        in 2..6 -&gt; &quot;weekday&quot;
+        else -&gt; &quot;?&quot;
+    }
+    println(kind)
+    var n = 0
+    while (n &lt; 3) n++
+    println(if (n == 3) &quot;three&quot; else &quot;other&quot;)
+}
+</code></pre>
+
+<h3>4. Functions</h3>
+<p>Functions may have default arguments, expression bodies, local functions and extension functions. <code>fun Int.double() = this * 2</code> adds a method to <code>Int</code>.</p><pre class="ex"><code>fun square(x: Int) = x * x
+fun greet(name: String, greeting: String = &quot;Hello&quot;): String = &quot;$greeting, $name!&quot;
+fun Int.double() = this * 2
+
+fun main() {
+    println(square(5))
+    println(greet(&quot;Ann&quot;))
+    println(7.double())
+}
+</code></pre>
+
+<h3>5. Strings</h3>
+<p>Common members: <code>length</code>, <code>uppercase()</code>, <code>lowercase()</code>, <code>substring</code>, <code>split</code>, <code>trim</code>, <code>replace</code>, <code>contains</code>, <code>startsWith</code>, <code>padStart</code>, <code>reversed</code>, <code>toInt()</code>, <code>toIntOrNull()</code>, <code>"%.2f".format(x)</code>, raw strings with triple quotes and <code>StringBuilder</code>.</p><pre class="ex"><code>fun main() {
+    val s = &quot;Hello, World&quot;
+    println(s.uppercase() + &quot; &quot; + s.length)
+    println(s.split(&quot;, &quot;))
+    println(&quot;42&quot;.toInt() + 1)
+    println(&quot;%.2f&quot;.format(3.14159))
+    val sb = StringBuilder()
+    for (i in 1..3) sb.append(i).append(&#x27;,&#x27;)
+    println(sb)
+}
+</code></pre>
+
+<h3>6. Classes, interfaces and inheritance</h3>
+<p>Primary constructors with <code>val</code>/<code>var</code> properties, <code>init</code> blocks, secondary constructors, <code>open</code>/<code>override</code>/<code>abstract</code>, interfaces, <code>companion object</code>, <code>object</code> singletons and <code>data class</code> (<code>toString</code>, <code>equals</code>, <code>hashCode</code>, <code>copy</code>).</p><pre class="ex"><code>interface Shape {
+    fun area(): Double
+}
+
+open class Base(val name: String) {
+    open fun describe() = &quot;Shape $name&quot;
+}
+
+class Circle(val r: Double) : Base(&quot;circle&quot;), Shape {
+    override fun area() = Math.PI * r * r
+    override fun describe() = &quot;Circle r=$r&quot;
+}
+
+data class Point(val x: Int, val y: Int)
+
+fun main() {
+    val c = Circle(1.5)
+    println(c.describe() + &quot; area=&quot; + &quot;%.2f&quot;.format(c.area()))
+    val p = Point(3, 4)
+    println(p)
+    println(p.copy(y = 10))
+    println(p == Point(3, 4))
+}
+</code></pre>
+
+<h3>7. Enums and when</h3>
+<p>Enums support <code>values()</code>, <code>name</code>, <code>ordinal</code> and constructor properties. <code>when</code> with <code>is</code> checks types.</p><pre class="ex"><code>enum class Color { RED, GREEN, BLUE }
+
+fun describe(o: Any): String = when (o) {
+    is Int -&gt; &quot;int $o&quot;
+    is String -&gt; &quot;string $o&quot;
+    else -&gt; &quot;other&quot;
+}
+
+fun main() {
+    for (c in Color.values()) println(&quot;${c.name} ${c.ordinal}&quot;)
+    println(describe(42) + &quot;; &quot; + describe(&quot;hi&quot;))
+}
+</code></pre>
+
+<h3>8. Collections and lambdas</h3>
+<p><code>listOf</code>, <code>mutableListOf</code>, <code>mapOf</code>, <code>mutableMapOf</code>, <code>setOf</code>, <code>arrayOf</code>, <code>IntArray</code> and the usual functional operators. Lambdas use <code>it</code> for a single parameter.</p><pre class="ex"><code>fun main() {
+    val nums = (1..10).toList()
+    println(nums.filter { it % 2 == 0 }.map { it * it })
+    println(&quot;sum=${nums.sum()} max=${nums.max()}&quot;)
+    val words = mutableListOf(&quot;pear&quot;, &quot;apple&quot;, &quot;fig&quot;)
+    words.add(&quot;kiwi&quot;)
+    println(words.sortedBy { it.length })
+    println(words.joinToString(&quot;, &quot;))
+    val counts = mutableMapOf&lt;Char, Int&gt;()
+    for (w in words) counts[w[0]] = (counts[w[0]] ?: 0) + 1
+    println(counts)
+    val (even, odd) = nums.partition { it % 2 == 0 }
+    println(&quot;$even $odd&quot;)
+}
+</code></pre>
+
+<h3>9. Sealed classes, operators, delegation and scope functions</h3>
+<p>Sealed classes and interfaces work with <code>when</code>. Operator functions (<code>plus</code>, <code>minus</code>, <code>times</code>, <code>div</code>, <code>rem</code>, <code>unaryMinus</code>, <code>not</code>, <code>get</code>, <code>set</code>, <code>compareTo</code>) become real operators. <code>class A(b: B) : I by b</code> forwards the interface to <code>b</code>. <code>let</code>, <code>also</code>, <code>apply</code>, <code>run</code>, <code>with</code>, <code>takeIf</code> and <code>takeUnless</code> are supported. After <code>x is T</code> the variable <code>x</code> is treated as <code>T</code>.</p><pre class="ex"><code>sealed interface Res
+data class Ok(val v: Int) : Res
+data class Err(val m: String) : Res
+object Loading : Res
+
+data class V(val x: Int, val y: Int) {
+    operator fun plus(o: V) = V(x + o.x, y + o.y)
+}
+
+fun show(r: Res) = when (r) {
+    is Ok -&gt; &quot;ok ${r.v}&quot;
+    is Err -&gt; &quot;err ${r.m}&quot;
+    Loading -&gt; &quot;loading&quot;
+}
+
+fun main() {
+    println(show(Ok(1)) + &quot; &quot; + show(Loading))
+    println(V(1, 2) + V(3, 4))
+    val sb = StringBuilder().apply { append(&quot;a&quot;); append(&quot;b&quot;) }
+    println(sb.toString().let { it.uppercase() })
+    val list = mutableListOf(1, 2)
+    list += 3
+    val m = mapOf(&quot;a&quot; to 1)
+    m.forEach { (k, v) -&gt; println(&quot;$k=$v&quot;) }
+    val o: Any = &quot;text&quot;
+    if (o is String) println(o.length)
+}
+</code></pre>
+
+<h3>10. Null safety and exceptions</h3>
+<p>Nullable types (<code>String?</code>), safe calls <code>?.</code>, the Elvis operator <code>?:</code> and <code>!!</code> work. <code>try</code>/<code>catch</code>/<code>finally</code>, <code>throw</code>, <code>require</code>, <code>check</code> and <code>error()</code> are supported.</p><pre class="ex"><code>fun main() {
+    val s: String? = null
+    println(s?.length ?: -1)
+    try {
+        val list = listOf(1, 2, 3)
+        println(list[5])
+    } catch (e: IndexOutOfBoundsException) {
+        println(&quot;Caught: ${e.message}&quot;)
+    } finally {
+        println(&quot;done&quot;)
+    }
+}
+</code></pre>
+
+<h3>11. Reading input</h3>
+<p><code>readLine()</code> and <code>readln()</code> read a line. When the program waits for input, a line box appears in the console.</p><pre class="ex"><code>fun main() {
+    print(&quot;Your name: &quot;)
+    val name = readLine() ?: &quot;&quot;
+    println(&quot;Hello, $name!&quot;)
+}
+</code></pre>
+
+
+<h2 id="library">Library reference</h2>
+<h3>Available</h3>
+<table>
+<tr><th>Area</th><th>What works</th></tr>
+<tr><td>Console</td><td><code>println</code>, <code>print</code>, <code>readLine</code>, <code>readln</code>, <code>readlnOrNull</code>.</td></tr>
+<tr><td>Numbers</td><td><code>Int</code>, <code>Long</code>, <code>Double</code>, <code>Float</code>, <code>Short</code>, <code>Byte</code>, <code>Char</code>, <code>Boolean</code>; <code>toInt</code>, <code>toLong</code>, <code>toDouble</code>, <code>coerceIn</code>, <code>coerceAtLeast</code>, <code>coerceAtMost</code>, <code>shl</code>, <code>shr</code>, <code>and</code>, <code>or</code>, <code>xor</code>, <code>pow</code>; <code>Math</code> and <code>maxOf</code>, <code>minOf</code>, <code>abs</code>, <code>sqrt</code>.</td></tr>
+<tr><td>Char</td><td><code>isDigit</code>, <code>isLetter</code>, <code>isLetterOrDigit</code>, <code>isUpperCase</code>, <code>isLowerCase</code>, <code>isWhitespace</code>, <code>uppercase</code>, <code>lowercase</code>, <code>digitToInt</code>, <code>code</code>.</td></tr>
+<tr><td>String</td><td><code>length</code>, <code>uppercase</code>, <code>lowercase</code>, <code>trim</code>, <code>substring</code>, <code>substringBefore/After</code>, <code>split</code>, <code>lines</code>, <code>replace</code>, <code>contains</code>, <code>startsWith</code>, <code>endsWith</code>, <code>indexOf</code>, <code>padStart</code>, <code>padEnd</code>, <code>repeat</code>, <code>reversed</code>, <code>toInt</code>, <code>toIntOrNull</code>, <code>toDouble</code>, <code>toCharArray</code>, <code>take</code>, <code>drop</code>, <code>trimIndent</code>, <code>format</code>, <code>isEmpty</code>, <code>isBlank</code>.</td></tr>
+<tr><td>StringBuilder</td><td><code>append</code>, <code>appendLine</code>, <code>insert</code>, <code>reverse</code>, <code>deleteCharAt</code>, <code>setLength</code>, <code>length</code>, <code>toString</code>.</td></tr>
+<tr><td>List / MutableList / Array</td><td><code>size</code>, <code>add</code>, <code>addAll</code>, <code>removeAt</code>, <code>remove</code>, <code>get</code>, <code>set</code>, <code>indexOf</code>, <code>contains</code>, <code>isEmpty</code>, <code>sort</code>, <code>reverse</code>, <code>shuffle</code>, <code>subList</code>, <code>lastIndex</code>, <code>indices</code>, <code>copyOf</code>, <code>copyOfRange</code>.</td></tr>
+<tr><td>Functional operators</td><td><code>map</code>, <code>mapIndexed</code>, <code>filter</code>, <code>filterNot</code>, <code>flatMap</code>, <code>forEach</code>, <code>forEachIndexed</code>, <code>sorted</code>, <code>sortedBy</code>, <code>sortedDescending</code>, <code>sortedWith</code>, <code>reversed</code>, <code>take</code>, <code>drop</code>, <code>takeWhile</code>, <code>distinct</code>, <code>groupBy</code>, <code>partition</code>, <code>zip</code>, <code>fold</code>, <code>reduce</code>, <code>sum</code>, <code>sumOf</code>, <code>max</code>, <code>min</code>, <code>maxBy</code>, <code>minBy</code>, <code>average</code>, <code>count</code>, <code>any</code>, <code>all</code>, <code>none</code>, <code>first</code>, <code>last</code>, <code>firstOrNull</code>, <code>find</code>, <code>chunked</code>, <code>windowed</code>, <code>withIndex</code>, <code>joinToString</code>, <code>toList</code>, <code>toSet</code>, <code>associateBy</code>.</td></tr>
+<tr><td>Map / MutableMap</td><td><code>get</code>, <code>[k]</code>, <code>[k] = v</code>, <code>put</code>, <code>getOrDefault</code>, <code>getOrPut</code>, <code>containsKey</code>, <code>remove</code>, <code>keys</code>, <code>values</code>, <code>entries</code>, <code>size</code>, <code>mapValues</code>, <code>filterKeys</code>, <code>filterValues</code>, <code>toSortedMap</code>.</td></tr>
+<tr><td>Set / MutableSet</td><td><code>setOf</code>, <code>mutableSetOf</code>, <code>add</code>, <code>remove</code>, <code>contains</code>, <code>union</code>, <code>intersect</code>, <code>subtract</code>, <code>size</code>.</td></tr>
+<tr><td>Other</td><td><code>Pair</code>, <code>Triple</code>, <code>to</code>, <code>repeat(n) {}</code>, <code>require</code>, <code>check</code>, <code>error</code>, <code>TODO</code>, <code>lazy</code>, <code>emptyList</code>, <code>emptyMap</code>, ranges and progressions.</td></tr>
+<tr><td>Exceptions</td><td><code>Exception</code>, <code>RuntimeException</code>, <code>IllegalArgumentException</code>, <code>IllegalStateException</code>, <code>ArithmeticException</code>, <code>NullPointerException</code>, <code>IndexOutOfBoundsException</code>, <code>NumberFormatException</code>, <code>UnsupportedOperationException</code>, custom subclasses.</td></tr>
+</table>
+<h3>Not available</h3>
+<table>
+<tr><th>Area</th><th>Notes</th></tr>
+<tr><td>Coroutines</td><td><code>suspend</code>, <code>launch</code>, <code>async</code>, <code>Flow</code>, <code>kotlinx.coroutines</code>.</td></tr>
+<tr><td>Threads, files, network</td><td><code>Thread</code>, <code>java.io</code>, <code>java.nio</code>, sockets, reflection.</td></tr>
+<tr><td>Sequences</td><td><code>sequence { yield() }</code> builders and lazy infinite sequences (<code>asSequence()</code> is eager).</td></tr>
+<tr><td>Language features</td><td>Delegated properties other than <code>lazy</code>, extension properties, enum entries with bodies, <code>reified</code> generics, <code>inline</code>/<code>value</code> classes, function types with receivers, annotations, <code>invoke</code> operators, <code>plusAssign</code>, <code>init</code> blocks inside <code>companion object</code>/<code>object</code>.</td></tr>
+<tr><td>Captured variables</td><td>Local classes and <code>object : Type { }</code> expressions are lifted to top level, so they cannot use local variables of the surrounding function. Lambdas can.</td></tr>
+<tr><td>Libraries</td><td><code>java.time</code>, <code>BigInteger</code>/<code>BigDecimal</code>, <code>Regex</code>, <code>Random</code> with Kotlin's exact sequence.</td></tr>
+</table>
+
+<h2 id="unsupported">Differences from real Kotlin</h2>
+<ul>
+<li><b>Static checking is partial.</b> Type errors that real Kotlin reports (smart-cast failures, missing <code>else</code> in <code>when</code>, nullability mismatches) may be accepted or reported with different wording.</li>
+<li><b>Smart casts</b> work after <code>if (x is T)</code>, <code>&amp;&amp;</code> chains, <code>while</code> and <code>when (x)</code>; they are not tracked after an early <code>return</code> (<code>if (x !is T) return</code>) or after null checks. Use <code>as</code> in those cases.</li>
+<li><b>Map and set order.</b> <code>mutableMapOf</code> and <code>mutableSetOf</code> iterate in insertion order, which matches Kotlin's <code>LinkedHashMap</code> defaults.</li>
+<li><b>Enums</b> with constructors, properties and methods work, including <code>values()</code>, <code>valueOf</code> and <code>entries</code>; individual entries cannot have their own bodies.</li>
+<li><b>Named arguments</b> are supported for <code>copy(...)</code> and constructors; elsewhere they may be ignored or rejected.</li>
+<li><b>Uncaught exceptions</b> print <code>Exception in thread "main" ...</code> and the run ends with exit code 1.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul><li>Output is capped at 400 KB per run; a program is stopped after a time limit; very deep recursion ends with <code>StackOverflowError</code>.</li><li>All code must be in one file.</li></ul>
+
+<h2 id="errors">Errors</h2>
+<p>Compile errors are shown in the console as <code>Main.kt:LINE: error MESSAGE</code>. The messages come from the shared compiler backend, so some wording follows C# conventions (for example <code>CS1061</code> for an unknown member). The line number is the one to trust.</p>
+
+<h2 id="files">Files</h2>
+<p><code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>worker.js</code> and <code>cc.js</code> (the compiler and runtime) are all you need; place them in one folder and open <code>index.html</code>. <code>documentation.html</code> is this page. <code>build.sh</code> and the <code>src/</code> folder are only needed to rebuild <code>cc.js</code>.</p>
+</main>
+</body></html>
